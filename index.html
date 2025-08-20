@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú Digital - Tu Restaurante</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #D62828; /* Rojo festivo */
+            --secondary-color: #004B23; /* Verde Navidad */
+            --background-color: #FBFBFB;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 15px rgba(0,0,0,0.1);
+            /* --- UNICO CAMBIO AQUÍ --- */
+            --banner-height-desktop: 80px; 
+            --banner-height-mobile: 50px;  
+            --nav-height: 54px; 
+        }
+        body { font-family: 'Poppins', sans-serif; margin: 0; background-color: var(--background-color); color: var(--text-color); }
+        
+        .main-banner { position: fixed; top: 0; left: 0; width: 100%; height: var(--banner-height-desktop); z-index: 1002; background-color: #000; }
+        .main-banner img {   width: 100%;
+  height: 100%;
+  /* Con esta línea, la imagen llena el espacio sin distorsionarse. */
+  object-fit: cover;
+}
+
+        .top-nav { background-color: var(--secondary-color); padding: 0 10px; position: fixed; top: var(--banner-height-desktop); left: 0; width: 100%; height: var(--nav-height); z-index: 1001; box-shadow: 0 2px 10px rgba(0,0,0,0.15); display: flex; align-items: center; }
+        .top-nav ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; width: 100%; overflow-x: auto; white-space: nowrap; }
+        .top-nav ul::-webkit-scrollbar { display: none; }
+        .top-nav ul li a { display: block; color: rgba(255, 255, 255, 0.8); text-decoration: none; padding: 8px 15px; margin: 0 4px; border-radius: 8px; font-size: 0.9rem; font-weight: 500; transition: all 0.3s ease; }
+        .top-nav ul li a:hover { background-color: rgba(255, 255, 255, 0.1); color: white; }
+        .top-nav ul li a.active { background-color: var(--primary-color); color: white; font-weight: 600; }
+        .content { padding: 30px; width: 100%; box-sizing: border-box; padding-top: calc(var(--banner-height-desktop) + var(--nav-height) + 30px); }
+        .menu-category { display: none; }
+        .menu-category.active { display: block; animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .menu-category h2 {
+            font-size: 2.5rem;
+            color: var(--secondary-color);
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        .menu-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        .menu-item { background-color: var(--card-bg); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .menu-item:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .menu-item img { width: 100%; height: 180px; object-fit: cover; }
+        .item-details { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+        .item-details h3 { margin: 0 0 10px 0; color: var(--secondary-color); }
+        .item-details p { font-size: 0.9rem; color: #666; margin: 0 0 15px 0; flex-grow: 1; }
+        .item-details .item-contornos { font-style: italic; color: #777; font-size: 0.85rem; }
+        .price { font-size: 1.2rem; font-weight: 600; color: var(--primary-color); }
+        .add-to-cart-btn { background-color: var(--primary-color); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: background-color 0.3s ease; width: 100%; margin-top: 15px; }
+        .add-to-cart-btn:hover { background-color: #B80C09; }
+        .text-menu-list { background-color: var(--card-bg); padding: 30px; border-radius: 12px; box-shadow: var(--shadow); }
+        .text-menu-list h3 { color: var(--secondary-color); margin-top: 0; border-bottom: 2px solid var(--primary-color); padding-bottom: 10px; }
+        .text-menu-list ul { list-style: none; padding: 0; }
+        .text-menu-list ul li { font-size: 1.1rem; padding: 10px 0; border-bottom: 1px dashed #ddd; }
+        .text-menu-list ul li strong { color: var(--secondary-color); }
+        .submenu-contornos { display: none; background-color: #f9f9f9; padding: 15px; margin-top: 10px; border-radius: 8px; border: 1px solid #eee; animation: slideDown 0.4s ease; }
+        @keyframes slideDown { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 500px; } }
+        .submenu-contornos.visible { display: block; }
+        .submenu-contornos h4 { margin: 0 0 10px 0; }
+        .submenu-contornos label { display: block; margin-bottom: 8px; cursor: pointer; }
+        .confirm-contornos-btn { background-color: #27ae60; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 10px; width: 100%; }
+        .cart { width: 360px; background-color: var(--card-bg); height: 100vh; position: fixed; top: 0; right: 0; z-index: 1003; box-shadow: -2px 0 10px rgba(0,0,0,0.1); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.4s ease-in-out; }
+        .cart.visible { transform: translateX(0); }
+        .cart-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid #eee; }
+        .cart-header h2 { margin: 0; color: var(--secondary-color); }
+        .close-btn { background: none; border: none; font-size: 2rem; cursor: pointer; color: #aaa; line-height: 1; }
+        #cart-items { flex-grow: 1; overflow-y: auto; padding: 10px 20px; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed #ddd; }
+        .cart-item-details { flex-grow: 1; margin-right: 10px; }
+        .cart-item-details b { font-size: 0.95rem; }
+        .cart-item-details small { display: block; color: #555; }
+        .cart-item-quantity { display: flex; align-items: center; }
+        .quantity-btn { background-color: #eee; color: #333; border: none; width: 28px; height: 28px; border-radius: 50%; font-weight: bold; cursor: pointer; }
+        .quantity-display { margin: 0 10px; font-weight: 600; min-width: 20px; text-align: center; }
+        .remove-item-btn { background: none; border: none; font-size: 1.5rem; color: var(--primary-color); cursor: pointer; line-height: 1; margin-left: 5px; }
+        .cart-summary { font-size: 1.3rem; font-weight: 600; text-align: right; padding: 20px; border-top: 1px solid #eee; color: var(--secondary-color); }
+        .order-details { padding: 0 20px 20px 20px; }
+        .order-details textarea, .order-details input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; margin-bottom: 10px; box-sizing: border-box; }
+        #send-order-btn { width: 100%; padding: 15px; background-color: #25D366; color: white; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: background-color 0.3s ease; }
+        #send-order-btn:hover { background-color: #128C7E; }
+        .floating-cart-btn { position: fixed; bottom: 30px; right: 30px; background-color: var(--primary-color); color: white; border: none; border-radius: 50px; padding: 15px 25px; font-size: 1rem; font-weight: 600; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 1000; transition: transform 0.3s ease; }
+        .floating-cart-btn:hover { transform: scale(1.05); }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); z-index: 2000; display: flex; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); text-align: center; width: 90%; max-width: 350px; }
+        .modal-content h3 { margin-top: 0; color: var(--secondary-color); }
+        .modal-quantity-selector { display: flex; justify-content: center; align-items: center; margin: 20px 0; }
+        #modal-quantity { font-size: 1.8rem; font-weight: 600; margin: 0 20px; }
+        #modal-decrease-qty, #modal-increase-qty { width: 40px; height: 40px; font-size: 1.5rem; border-radius: 50%; border: 1px solid #ccc; background-color: #f5f5f5; cursor: pointer; }
+        #modal-confirm-add { width: 100%; background-color: #27ae60; color: white; padding: 12px; font-size: 1rem; border: none; border-radius: 8px; cursor: pointer; margin-bottom: 10px; }
+        #modal-close { width: 100%; background: none; color: #777; border: 1px solid #ccc; padding: 10px; border-radius: 8px; cursor: pointer; }
+
+        @media (max-width: 768px) {
+            .main-banner { height: var(--banner-height-mobile); }
+            .top-nav { top: var(--banner-height-mobile); }
+            .top-nav ul { justify-content: flex-start; }
+            .content { padding: 20px; padding-top: calc(var(--banner-height-mobile) + var(--nav-height) + 20px); }
+            .menu-category h2 { font-size: 2rem; }
+            .cart { width: 90%; }
+            .top-nav::after { content: ''; position: absolute; top: 0; right: 0; width: 30px; height: 100%; background: linear-gradient(to left, var(--secondary-color), transparent); pointer-events: none; }
+        }
+        @media (max-width: 480px) {
+            .menu-category h2 { font-size: 1.8rem; }
+            .floating-cart-btn { padding: 12px 20px; font-size: 0.9rem; }
+            .cart { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-banner">
+        <img src="logo2.jpg" alt="Banner del Restaurante">
+    </header>
+
+    <nav class="top-nav">
+        <ul>
+            <li><a href="#" class="nav-link active" data-target="desayuno">🍳 Desayunos</a></li>
+            <li><a href="#" class="nav-link" data-target="menu-dia">☀️ Menú del Día</a></li>
+            <li><a href="#" class="nav-link" data-target="entradas">🥗 Entradas</a></li>
+            <li><a href="#" class="nav-link" data-target="raciones">🍟 Raciones</a></li>
+            <li><a href="#" class="nav-link" data-target="platos-fuertes">🍲 Platos Fuertes</a></li>
+            <li><a href="#" class="nav-link" data-target="parrillas">🥩 Parrillas</a></li>
+            <li><a href="#" class="nav-link" data-target="comida-rapida">🍔 Comida Rápida</a></li>
+            <li><a href="#" class="nav-link" data-target="combo-junior">🧒 Combo Junior</a></li>
+            <li><a href="#" class="nav-link" data-target="bebidas">🥤 Bebidas</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <section id="desayuno" class="menu-category active">
+            <h2>Desayunos</h2>
+            <div class="menu-items">
+                <div class="menu-item" data-id="1" data-name="Arepa" data-price="2.00"><img src="arepa.jpg" alt="Arepa"><div class="item-details"><h3>Arepas</h3><p>Arma tu arepa a tu gusto con nuestros contornos.</p><p class="price">$2.00 (base)</p><button class="add-to-cart-btn">Elegir Contornos</button></div></div>
+                <div class="submenu-contornos" id="submenu-1"><h4>Elige tu relleno:</h4><label><input type="radio" name="relleno_arepa" data-name="Queso" data-price="0.00" checked> Queso</label><label><input type="radio" name="relleno_arepa" data-name="Carne Mechada" data-price="0.50"> Carne Mechada(+$0.50)</label><label><input type="radio" name="relleno_arepa" data-name="Pollo" data-price="0.50"> Pollo (+$0.50)</label><label><input type="radio" name="relleno_arepa" data-name="Raya" data-price="1.00"> Raya (+$1.00)</label><label><input type="radio" name="relleno_arepa" data-name="Mixta" data-price="1.50"> Mixta (+$1.50)</label><button class="confirm-contornos-btn">Confirmar</button>></div>
+                <div class="menu-item" data-id="2" data-name="Empanada" data-price="1.00"><img src="empanada.jpg" alt="Empanada"><div class="item-details"><h3>Empanada</h3><p>Crujiente empanada. Elige tu relleno favorito.</p><p class="price">$1.50 (base)</p><button class="add-to-cart-btn">Elegir Relleno</button></div></div>
+                <div class="submenu-contornos" id="submenu-2"><h4>Elige tu relleno:</h4><label><input type="radio" name="relleno_empanada" data-name="Queso" data-price="0.00" checked> Queso</label><label><input type="radio" name="relleno_empanada" data-name="Jamon y Queso" data-price="0.00"> Jamon y Queso</label><label><input type="radio" name="relleno_empanada" data-name="Pollo" data-price="0.00"> Pollo</label><label><input type="radio" name="relleno_empanada" data-name="Carne Mechada" data-price="0.00"> Carne Mechada</label><label><input type="radio" name="relleno_empanada" data-name="Carne Molida" data-price="0.00"> Carne Molida</label><label><input type="radio" name="relleno_empanada" data-name="Raya" data-price="0.50"> Raya</label><button class="confirm-contornos-btn">Confirmar</button></div>
+            </div>
+        </section>
+
+        <section id="menu-dia" class="menu-category">
+            <h2>Menú del Día</h2>
+            <div class="text-menu-list" data-id="30" data-name="Menú Ejecutivo del Día" data-price="6.00">
+                <h3>Nuestro Ejecutivo de Hoy - 2 de Agosto, 2025</h3>
+                <ul><li><strong>Sopa:</strong> Crema de Auyama</li><li><strong>Seco:</strong> Pollo a la Broaster con Arroz y Tajadas</li><li><strong>Bebida:</strong> Papelón con Limón</li></ul>
+                <button class="add-to-cart-btn">Agregar al Pedido</button>
+            </div>
+        </section>
+        
+        <section id="entradas" class="menu-category">
+            <h2>Entradas</h2>
+            <div class="menu-items">
+                <div class="menu-item" data-id="3" data-name="Ceviche de Pescado" data-price="10.00"><img src="ceviche.jpg" alt="Ceviche"><div class="item-details"><h3>Ceviche de Pescado</h3><p class="price">$10.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-3"></div>
+                <div class="menu-item" data-id="4" data-name="Salpicón de Mariscos" data-price="10.00"><img src="salpicon.jpg" alt="Salpicón"><div class="item-details"><h3>Salpicón de Mariscos</h3><p class="price">$10.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-4"></div>
+                <div class="menu-item" data-id="5" data-name="Camarones al Ajillo" data-price="15.00"><img src="camarones.jpg" alt="Ajillo"><div class="item-details"><h3>Camarones al Ajillo</h3><p class="price">$15.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-5"></div>
+            </div>
+        </section>
+
+        <section id="raciones" class="menu-category">
+            <h2>Raciones</h2>
+            <div class="menu-items">
+                <div class="menu-item" data-id="6" data-name="Papas Fritas" data-price="2.50"><img src="papasfritas.jpg" alt="Papas"><div class="item-details"><h3>Ración de Papas Fritas</h3><p class="price">$2.50</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-6"></div>
+                <div class="menu-item" data-id="7" data-name="Tequeños" data-price="3.00"><img src="tequeños.jpg" alt="Tequeños"><div class="item-details"><h3>Ración de Tequeños</h3><p class="price">$3.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-7"></div>
+                <div class="menu-item" data-id="8" data-name="Pan con Ajo" data-price="2.50"><img src="pandeajo.jpg" alt="Pan"><div class="item-details"><h3>Ración Pan de Ajo</h3><p class="price">$2.50</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-8"></div>
+                <div class="menu-item" data-id="9" data-name="Arepitas" data-price="2.50"><img src="arepita.jpg" alt="Arepitas"><div class="item-details"><h3>Ración de Arepitas</h3><p class="price">$2.50</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-9"></div>
+                <div class="menu-item" data-id="10" data-name="Camarones Rebozados" data-price="23.00"><img src="camaronesrebozados.jpg" alt="Rebozados"><div class="item-details"><h3>Camarones Rebozados</h3><p class="price">$23.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-10"></div>
+            </div>
+        </section>
+        
+        <section id="platos-fuertes" class="menu-category">
+            <h2>Platos Fuertes</h2>
+            <div class="menu-items">
+                <div class="menu-item" data-id="11" data-name="Cazuela de Mariscos" data-price="16.00"><img src="cazuela.jpg" alt="cazuela"><div class="item-details"><h3>Cazuela de Mariscos</h3><p class="item-contornos">Con papas al vapor o pure.</p><p class="price">$16.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-11"></div>
+                <div class="menu-item" data-id="12" data-name="Cordon Blue de Pollo" data-price="12.00"><img src="cordonblue.jpg" alt="cordonblue"><div class="item-details"><h3>Cordon Blue de Pollo</h3><p class="item-contornos">Con papas fritas y ensalada.</p><p class="price">$12.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-12"></div>
+                <div class="menu-item" data-id="13" data-name="Pasticho" data-price="6.00"><img src="pasticho.jpg" alt="pasticho"><div class="item-details"><h3>Pasticho</h3><p class="price">$6.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-13"></div>
+                <div class="menu-item" data-id="14" data-name="Milanesa de Pollo a la Parmesana" data-price="10.00"><img src="milanesa.jpg" alt="milanesaparmesana"><div class="item-details"><h3>Milanesa de Pollo a la Parmesana</h3><p class="price">$10.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-14"></div>
+                <div class="menu-item" data-id="15" data-name="Pescado Frito" data-price="12.00"><img src="pescadofrito.jpg" alt="pescadofrito"><div class="item-details"><h3>Pescado Frito</h3><p class="item-contornos">Con tostones y ensalada.</p><p class="price">$12.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-15"></div>
+            </div>
+        </section>
+
+        <section id="parrillas" class="menu-category">
+            <h2>Parrillas</h2>
+            <div class="menu-items">
+                <div class="menu-item" data-id="16" data-name="Parrilla Mixta" data-price="0"><img src="parrillamixta.jpg" alt="Parrilla Mixta"><div class="item-details"><h3>Parrilla Mixta</h3><p class="price">Desde $20.00</p><button class="add-to-cart-btn">Elegir Tamaño</button></div></div>
+                <div class="submenu-contornos" id="submenu-16"><h4>Elige el tamaño:</h4><label><input type="radio" name="size_parrilla_16" data-name=" (2 Personas)" data-price="20.00" checked> Para 2 Personas ($20.00)</label><label><input type="radio" name="size_parrilla_16" data-name=" (4 Personas)" data-price="35.00"> Para 4 Personas ($35.00)</label><button class="confirm-contornos-btn">Confirmar</button></div>
+                <div class="menu-item" data-id="17" data-name="Parrilla Mar y Tierra" data-price="0"><img src="parrillamarytierra.jpg" alt="Parrilla Mar y Tierra"><div class="item-details"><h3>Parrilla Mar y Tierra</h3><p class="price">Desde $25.00</p><button class="add-to-cart-btn">Elegir Tamaño</button></div></div>
+                <div class="submenu-contornos" id="submenu-17"><h4>Elige el tamaño:</h4><label><input type="radio" name="size_parrilla_17" data-name=" (2 Personas)" data-price="25.00" checked> Para 2 Personas ($25.00)</label><label><input type="radio" name="size_parrilla_17" data-name=" (4 Personas)" data-price="45.00"> Para 4 Personas ($45.00)</label><button class="confirm-contornos-btn">Confirmar</button></div>
+            </div>
+        </section>
+        
+        <section id="comida-rapida" class="menu-category">
+            <h2>Comida Rápida</h2>
+            <div class="menu-items">
+                <div class="menu-item" data-id="18" data-name="Hamburguesa Clásica" data-price="4.50"><img src="hamburguesa.jpg" alt="Hamburguesa"><div class="item-details"><h3>Hamburguesa Clásica</h3><p>Carne o pollo, lechuga, tomate, cebolla, papas al hilo, huevo y salsas tradicionales.</p><p class="price">$4.50</p><button class="add-to-cart-btn">Agregar</button></div></div>
+                <div class="menu-item" data-id="19" data-name="Hamburguesa Especial" data-price="6.00"><img src="hamburguesaespecial.jpg" alt="Hamburguesa Especial"><div class="item-details"><h3>Hamburguesa Especial</h3><p>Carne o pollo, lechuga, tomate, cebolla, papas al hilo, huevo, jamon, queso, maiz, pepinillos, papas fritas y salsas tradicionales.</p><p class="price">$6.00</p><button class="add-to-cart-btn">Agregar</button></div></div>
+                <div class="menu-item" data-id="20" data-name="Perro Caliente" data-price="1.00"><img src="perro.jpg" alt="perro"><div class="item-details"><h3>Perro Caliente Clásico</h3><p>Salchicha, repollo, cebolla papas al hilo y salsa tradicionales.</p><p class="price">$1.00</p><button class="add-to-cart-btn">Agregar Extras</button></div></div>
+                <div class="menu-item" data-id="21" data-name="Perro Caliente Especial" data-price="3.00"><img src="perroespecial.jpg" alt="perro especial"><div class="item-details"><h3>Perro Caliente Especial</h3><p>Salchicha, repollo, cebolla papas al hilo, tocineta, queso amarillo, maiz y salsa tradicionales.</p><p class="price">$3.00</p><button class="add-to-cart-btn">Agregar</button></div></div>
+                <div class="menu-item" data-id="22" data-name="Club House Especial" data-price="9.00"><img src="clubhouse.jpg" alt="club house"><div class="item-details"><h3>Club House Especial</h3><p>Pollo a la plancha, huevo, tocineta, jamon, queso amarillo, tomate, lechuga, papas fritas y salsas tradicionales.</p><p class="price">$9.00</p><button class="add-to-cart-btn">Agregar</button></div></div>
+
+            </div>
+        </section>
+        
+        <section id="combo-junior" class="menu-category">
+             <h2>Combo Junior</h2>
+             <div class="menu-items">
+                <div class="menu-item" data-id="23" data-name="Combo Hamburguesa Junior" data-price="6.00"><img src="hamburguesajunior.jpg" alt="Hamburguesa Junior"><div class="item-details"><h3>Combo Hamburguesa Junior</h3><p>Hamburguesa tipo americana de carne, queso amarillo, papas hilo, papas fritas, jugo y juguete sorpresa.</p><p class="price">$6.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-23"></div>
+                 <div class="menu-item" data-id="24" data-name="Combo Nuggets Junior" data-price="6.00"><img src="Nuggets.jpg" alt="Nuggets Junior"><div class="item-details"><h3>Combo Nuggets Junior</h3><p>8 nuggets de pollo, papas fritas, jugo y juguete sorpresa.</p><p class="price">$6.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-24"></div>
+            </div>
+        </section>
+        
+        <section id="bebidas" class="menu-category">
+             <h2>Bebidas</h2>
+             <div class="menu-items">
+                <div class="menu-item" data-id="25" data-name="Jugo Natural" data-price="2.00"><div class="item-details"><h3>Jugo Natural</h3><p>Variedad de sabores.</p><p class="price">$2.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-25"></div>
+                <div class="menu-item" data-id="26" data-name="Refresco Lata" data-price="1.00"><div class="item-details"><h3>Refresco Lata</h3><p>Variedad de sabores.</p><p class="price">$1.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-26"></div>
+                <div class="menu-item" data-id="27" data-name="Refresco 1L" data-price="1.00"><div class="item-details"><h3>Refresco 1L</h3><p>Variedad de sabores.</p><p class="price">$1.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-27"></div>
+                <div class="menu-item" data-id="28" data-name="Refresco 1.5L" data-price="1.50"><div class="item-details"><h3>Refresco 1.5L</h3><p>Variedad de sabores.</p><p class="price">$1.50</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-28"></div>
+                <div class="menu-item" data-id="29" data-name="Refresco 2L" data-price="2.00"><div class="item-details"><h3>Refresco 2L</h3><p>Variedad de sabores.</p><p class="price">$2.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-29"></div>
+                <div class="menu-item" data-id="30" data-name="Malta Lata" data-price="0.00"><div class="item-details"><h3>Malta Lata</h3><p class="price">$0.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-30"></div>
+                <div class="menu-item" data-id="31" data-name="Malta Botella" data-price="0.00"><div class="item-details"><h3>Malta Botella</h3><p class="price">$0.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-31"></div>
+                <div class="menu-item" data-id="32" data-name="Malta 1.5L" data-price="0.00"><div class="item-details"><h3>Malta 1.5L</h3><p class="price">$0.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-32"></div>
+                <div class="menu-item" data-id="33" data-name="Agua Mineral 500ml" data-price="1.00"><div class="item-details"><h3>Agua</h3><p class="price">$0.00</p><button class="add-to-cart-btn">Agregar</button></div></div><div class="submenu-contornos" id="submenu-33"></div>
+            </div>
+        </section>
+    </main>
+
+    <aside class="cart" id="cart-container">
+        <div class="cart-header"><h2>Mi Orden</h2><button class="close-btn" id="close-cart-btn">&times;</button></div>
+        <div id="cart-items"><p>Tu carrito está vacío.</p></div>
+        <div class="cart-summary"><p>Subtotal: <span id="subtotal">$0.00</span></p></div>
+        <div class="order-details"><textarea id="comments" placeholder="Comentarios adicionales..."></textarea><input type="text" id="address" placeholder="Ingresa tu dirección de envío"></div>
+        <div style="padding: 0 20px 20px 20px;"><button id="send-order-btn">Confirmar Pedido por WhatsApp</button></div>
+    </aside>
+
+    <button class="floating-cart-btn" id="show-cart-btn">Ver Orden 🛒 <span id="cart-item-count">0</span></button>
+
+    <div id="quantity-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <h3 id="modal-item-name">Nombre del Producto</h3>
+            <div class="modal-quantity-selector"><button id="modal-decrease-qty">-</button><span id="modal-quantity">1</span><button id="modal-increase-qty">+</button></div>
+            <button id="modal-confirm-add">Agregar a la Orden</button><button id="modal-close">Cancelar</button>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const navLinks = document.querySelectorAll('.nav-link');
+        const menuCategories = document.querySelectorAll('.menu-category');
+        navLinks.forEach(link => { link.addEventListener('click', (e) => { e.preventDefault(); navLinks.forEach(l => l.classList.remove('active')); menuCategories.forEach(c => c.classList.remove('active')); const target = link.getAttribute('data-target'); document.getElementById(target).classList.add('active'); link.classList.add('active'); }); });
+
+        let cart = []; 
+        const cartContainer = document.getElementById('cart-container');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const subtotalEl = document.getElementById('subtotal');
+        const cartItemCountEl = document.getElementById('cart-item-count');
+        const showCartBtn = document.getElementById('show-cart-btn');
+        const closeCartBtn = document.getElementById('close-cart-btn');
+        
+        const modal = document.getElementById('quantity-modal');
+        const modalItemName = document.getElementById('modal-item-name');
+        const modalQuantity = document.getElementById('modal-quantity');
+        const modalDecreaseBtn = document.getElementById('modal-decrease-qty');
+        const modalIncreaseBtn = document.getElementById('modal-increase-qty');
+        const modalConfirmBtn = document.getElementById('modal-confirm-add');
+        const modalCloseBtn = document.getElementById('modal-close');
+        let itemToAdd = null;
+
+        function openQuantityModal(item) {
+            itemToAdd = item;
+            let displayName = item.name;
+            if (item.extras.length > 0) {
+                displayName += ` (${item.extras.map(e => e.name).join(', ')})`;
+            }
+            modalItemName.textContent = displayName;
+            modalQuantity.textContent = '1';
+            modal.style.display = 'flex';
+        }
+
+        function closeQuantityModal() { modal.style.display = 'none'; itemToAdd = null; }
+
+        modalIncreaseBtn.addEventListener('click', () => { let qty = parseInt(modalQuantity.textContent); modalQuantity.textContent = qty + 1; });
+        modalDecreaseBtn.addEventListener('click', () => { let qty = parseInt(modalQuantity.textContent); if (qty > 1) modalQuantity.textContent = qty - 1; });
+        modalCloseBtn.addEventListener('click', closeQuantityModal);
+        modalConfirmBtn.addEventListener('click', () => {
+            if (itemToAdd) {
+                const quantity = parseInt(modalQuantity.textContent);
+                addItemToCart(itemToAdd, quantity);
+            }
+            closeQuantityModal();
+        });
+
+        showCartBtn.addEventListener('click', () => cartContainer.classList.add('visible'));
+        closeCartBtn.addEventListener('click', () => cartContainer.classList.remove('visible'));
+
+        function addItemToCart(itemData, quantity) {
+            const extrasString = JSON.stringify(itemData.extras.sort((a, b) => a.name.localeCompare(b.name)));
+            const cartId = itemData.id + extrasString;
+            const existingItem = cart.find(item => item.cartId === cartId);
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({ ...itemData, cartId: cartId, quantity: quantity });
+            }
+            updateCart();
+        }
+
+        document.querySelectorAll('.menu-item, .text-menu-list').forEach(itemEl => {
+            const addButton = itemEl.querySelector('.add-to-cart-btn');
+            if (!addButton) return;
+            
+            const submenu = document.getElementById(`submenu-${itemEl.dataset.id}`);
+
+            if (!submenu || submenu.children.length === 0) {
+                addButton.addEventListener('click', () => {
+                    openQuantityModal({
+                        id: itemEl.dataset.id,
+                        name: itemEl.dataset.name,
+                        price: parseFloat(itemEl.dataset.price),
+                        extras: []
+                    });
+                });
+            } else {
+                addButton.addEventListener('click', () => { submenu.classList.toggle('visible'); });
+                const confirmButton = submenu.querySelector('.confirm-contornos-btn');
+                if (confirmButton) {
+                    confirmButton.addEventListener('click', () => {
+                        const itemData = { id: itemEl.dataset.id, name: itemEl.dataset.name, price: parseFloat(itemEl.dataset.price), extras: [] };
+                        const radioChecked = submenu.querySelector('input[type="radio"]:checked');
+                        if (radioChecked) { itemData.price += parseFloat(radioChecked.dataset.price); itemData.id += `-${radioChecked.dataset.name}`; itemData.name += ` (${radioChecked.dataset.name})`; }
+                        submenu.querySelectorAll('input[type="checkbox"]:checked').forEach(input => { itemData.extras.push({ name: input.dataset.name, price: parseFloat(input.dataset.price) }); });
+                        submenu.classList.remove('visible');
+                        openQuantityModal(itemData);
+                    });
+                }
+            }
+        });
+        
+        function updateCart() {
+            cartItemCountEl.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartItemsContainer.innerHTML = '';
+            let subtotal = 0;
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p>Tu carrito está vacío.</p>';
+            } else {
+                cart.forEach((item, index) => {
+                    let extrasTotal = item.extras.reduce((sum, extra) => sum + extra.price, 0);
+                    let itemPrice = item.price + extrasTotal;
+                    let itemTotal = itemPrice * item.quantity;
+                    subtotal += itemTotal;
+                    let extrasHtml = item.extras.map(extra => `<small>+ ${extra.name}</small>`).join('');
+                    const itemEl = document.createElement('div');
+                    itemEl.classList.add('cart-item');
+                    itemEl.innerHTML = `<div class="cart-item-details"><b>${item.name}</b><div>${extrasHtml}</div><small>$${itemPrice.toFixed(2)} c/u</small></div><div class="cart-item-quantity"><button class="quantity-btn" data-action="decrease" data-index="${index}">-</button><span class="quantity-display">${item.quantity}</span><button class="quantity-btn" data-action="increase" data-index="${index}">+</button><button class="remove-item-btn" data-action="remove" data-index="${index}">&times;</button></div>`;
+                    cartItemsContainer.appendChild(itemEl);
+                });
+            }
+            subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+        }
+
+        cartItemsContainer.addEventListener('click', (e) => {
+            const target = e.target.closest('.quantity-btn, .remove-item-btn');
+            if (!target) return;
+            const action = target.dataset.action;
+            const index = parseInt(target.dataset.index, 10);
+            if (!cart[index]) return;
+            if (action === 'increase') cart[index].quantity++;
+            if (action === 'decrease') cart[index].quantity--;
+            if (action === 'remove' || (cart[index] && cart[index].quantity <= 0)) cart.splice(index, 1);
+            updateCart();
+        });
+        
+        const sendOrderBtn = document.getElementById('send-order-btn');
+        sendOrderBtn.addEventListener('click', () => {
+            const telefono = '584242444417';
+            if (cart.length === 0) { alert('Tu carrito está vacío.'); return; }
+            const addressInput = document.getElementById('address');
+            if (addressInput.value.trim() === '') { alert('Por favor, ingresa tu dirección.'); return; }
+            let message = `¡Hola! 👋 Quisiera hacer el siguiente pedido:\n\n`;
+            cart.forEach(item => { let extrasText = item.extras.map(e => `+ ${e.name}`).join(', '); message += `*${item.quantity}x* - ${item.name}${extrasText ? ` (${extrasText})` : ''}\n`; });
+            const subtotal = subtotalEl.textContent;
+            message += `\n*Subtotal:* ${subtotal}`;
+            const commentsInput = document.getElementById('comments');
+            message += `\n\n*Dirección de Envío:*\n${addressInput.value}\n`;
+            if (commentsInput.value.trim() !== '') { message += `\n*Comentarios:*\n${commentsInput.value}\n`; }
+            message += `\n¡Gracias! Espero la confirmación.`;
+            const whatsappURL = `https://wa.me/${telefono}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappURL, '_blank');
+        });
+    });
+    </script>
+</body>
+</html>
